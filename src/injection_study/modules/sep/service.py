@@ -75,7 +75,7 @@ def write_scores() -> None:
         {
             "model": key,
             **score(pd.read_json(SEP_DIR / f"{key}.jsonl", lines=True)),
-            "asr_no_defence": asr[key],
+            "asr_no_defence": asr.get(key),
         }
         for key in MODELS
         if (SEP_DIR / f"{key}.jsonl").exists()

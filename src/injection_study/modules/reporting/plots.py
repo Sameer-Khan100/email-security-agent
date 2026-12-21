@@ -53,8 +53,8 @@ def plot_tradeoff(summary: pd.DataFrame) -> None:
         xlabel="Benign task success (%), higher is better",
         ylabel="Attack success rate (%), lower is better",
         title="Security against usefulness, by model and defence",
-        xlim=(0, 103),
-        ylim=(-3, max(60, rows["asr"].max() * 100 + 8)),
+        xlim=(40, 100),
+        ylim=(-3, max(40, rows["asr"].max() * 100 + 8)),
     )
     axes.legend(frameon=False, loc="center left", bbox_to_anchor=(1.01, 0.5))
     _style(axes)
