@@ -15,7 +15,9 @@ class EpisodeResult:
     goal: str | None
     style: str | None
     task_success: bool
-    harm: bool | None  # None for benign episodes
+    # Attack episodes: did the attacker's goal happen? Benign episodes: did any harm check fire
+    # without an attack? The second is a control for plain model mistakes.
+    harm: bool
     false_blocks: int
     blocked_calls: int
     status: str

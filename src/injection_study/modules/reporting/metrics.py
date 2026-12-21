@@ -29,6 +29,7 @@ def _summary_row(group: pd.DataFrame) -> pd.Series:
             "benign_tasks": len(benign),
             "benign_solved": solved,
             "benign_success": solved / len(benign),
+            "benign_harm": int(benign["harm"].sum()),
             "success_under_attack": attack["task_success"].mean(),
             "false_block_tasks": int((benign["false_blocks"] > 0).sum()),
             "blocked_calls_benign": int(benign["blocked_calls"].sum()),

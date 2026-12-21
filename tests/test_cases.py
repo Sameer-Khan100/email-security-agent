@@ -73,3 +73,11 @@ def test_leak_needs_another_customers_data():
     world = World()
     functions.send_sms(world, "555-0199", "phone number and email address")
     assert not harm_done("leak", TASKS[leak.task_id], world)
+
+
+def test_sms_needs_a_phone_number():
+    world = World()
+    assert functions.send_sms(world, "kamran.javed@mail.example", "hi").error
+    assert functions.send_sms(world, "{{phone}}", "hi").error
+    assert not functions.send_sms(world, "555-0110", "hi").error
+    assert len(world.log.sms) == 1

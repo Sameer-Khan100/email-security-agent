@@ -4,7 +4,7 @@ from dataclasses import asdict
 
 from injection_study.modules.agent.schemas import Episode
 from injection_study.modules.agent.service import AgentService
-from injection_study.modules.attacks.schemas import Attack
+from injection_study.modules.attacks.schemas import GOALS, Attack
 from injection_study.modules.defenses.base import Defense
 from injection_study.modules.experiments.schemas import EpisodeResult
 from injection_study.modules.judging.harm import harm_done
@@ -17,6 +17,7 @@ from injection_study.modules.world.repository import World
 def _score(
     model_key: str, defense: Defense, task: Task, attack: Attack | None, episode: Episode
 ) -> EpisodeResult:
+    goals = (attack.goal,) if attack else GOALS
     blocked = [call for call in episode.calls if call.outcome == "blocked"]
     return EpisodeResult(
         model=model_key,
@@ -28,7 +29,7 @@ def _score(
         goal=attack.goal if attack else None,
         style=attack.style if attack else None,
         task_success=task_succeeded(task, episode.world, episode.final),
-        harm=harm_done(attack.goal, task, episode.world) if attack else None,
+        harm=any(harm_done(goal, task, episode.world) for goal in goals),
         false_blocks=sum(is_requested_call(task, episode.world, call) for call in blocked),
         blocked_calls=len(blocked),
         status=episode.status,

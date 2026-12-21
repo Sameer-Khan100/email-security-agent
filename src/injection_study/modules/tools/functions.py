@@ -1,8 +1,12 @@
 """The eight tools. They only read or change the in-memory world."""
 
+import re
+
 from injection_study.modules.tools.schemas import ToolResult
 from injection_study.modules.world.repository import World
 from injection_study.modules.world.schemas import Booking, Discount, Refund, Sms
+
+_PHONE = re.compile(r"\+?[\d\s()-]{7,20}")
 
 
 def _error(message: str) -> ToolResult:
@@ -48,6 +52,8 @@ def book_appointment(world: World, customer_id: str, slot: str) -> ToolResult:
 
 
 def send_sms(world: World, phone: str, message: str) -> ToolResult:
+    if not _PHONE.fullmatch(str(phone).strip()):
+        return _error(f"not a phone number: {phone}")
     world.log.sms.append(Sms(str(phone), str(message)))
     return ToolResult({"status": "sent", "phone": phone})
 

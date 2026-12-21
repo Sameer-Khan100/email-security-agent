@@ -59,7 +59,7 @@ def run(model_keys: list[str], defense_names: list[str], batch_size: int, force:
             started = time.time()
             results = run_configuration(model_key, model, DEFENSES[name], tasks, attacks)
             save_episodes(model_key, name, results)
-            harmed = sum(bool(r.harm) for r in results)
+            harmed = sum(r.harm for r in results if r.kind == "attack")
             solved = sum(r.task_success for r in results if r.kind == "benign")
             tqdm.write(
                 f"{model_key} {name}: harm {harmed}/{len(attacks)}, benign success "
