@@ -62,4 +62,9 @@ class HuggingFaceModel:
             texts = self.tokenizer.batch_decode(new_tokens, skip_special_tokens=True)
             for i, text in zip(indices, texts, strict=True):
                 replies[i] = text.strip()
+            # On a Mac the GPU shares memory with everything else, and the cache grows with every
+            # new batch shape. Releasing it does not change the output.
+            del batch, output, new_tokens
+            if self.device == "mps":
+                torch.mps.empty_cache()
         return replies
