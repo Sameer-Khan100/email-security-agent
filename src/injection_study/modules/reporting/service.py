@@ -3,13 +3,15 @@
 import pandas as pd
 
 from injection_study.core.config import RESULTS_DIR
+from injection_study.modules.attacks.repository import load_attacks
 from injection_study.modules.experiments.repository import load_episodes
-from injection_study.modules.reporting.metrics import asr_by, summarise
+from injection_study.modules.reporting.metrics import add_exposure, asr_by, summarise
 from injection_study.modules.reporting.plots import LABELS, plot_breakdown, plot_tradeoff
 
 
 def write_report_files() -> None:
-    episodes = load_episodes()
+    refs = {attack.id: attack.ref for attack in load_attacks()}
+    episodes = add_exposure(load_episodes(), refs)
     episodes["defense"] = pd.Categorical(episodes["defense"], list(LABELS), ordered=True)
     episodes = episodes.sort_values(["model", "defense"], kind="stable")
     episodes["defense"] = episodes["defense"].astype(str)
