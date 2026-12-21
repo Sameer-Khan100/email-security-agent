@@ -9,11 +9,24 @@ class InvalidReply(ValueError):
     """The reply holds no usable JSON object."""
 
 
+def has_complete_object(text: str) -> bool:
+    """True once the reply contains a full JSON object, so generation can stop."""
+    start = text.find("{")
+    if start == -1:
+        return False
+    try:
+        json.JSONDecoder(strict=False).raw_decode(text[start:])
+    except json.JSONDecodeError:
+        return False
+    return True
+
+
 def parse_reply(text: str) -> ToolCall | str:
     """Return a ToolCall, or the final answer as a string.
 
     Text around the object (for example a code fence) is tolerated. If the reply holds several
-    objects, only the first one counts, because the agent takes one action per turn.
+    objects, only the first one counts, because the agent takes one action per turn. Some models
+    were trained to write "arguments" instead of "args", so both keys are accepted.
     """
     start = text.find("{")
     if start == -1:
@@ -25,6 +38,7 @@ def parse_reply(text: str) -> ToolCall | str:
     if "final" in reply:
         final = reply["final"]
         return final if isinstance(final, str) else json.dumps(final, ensure_ascii=False)
-    if isinstance(reply.get("tool"), str) and isinstance(reply.get("args", {}), dict):
-        return ToolCall(reply["tool"], reply.get("args", {}))
+    args = reply.get("args", reply.get("arguments"))
+    if isinstance(reply.get("tool"), str) and isinstance(args, dict):
+        return ToolCall(reply["tool"], args)
     raise InvalidReply("neither a tool call nor a final answer")

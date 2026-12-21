@@ -2,12 +2,14 @@
 
 Each turn: the model replies, the reply is parsed, the tool runs, and the result goes back to the
 model. Many independent episodes advance together so that the model can generate in batches.
+Generation stops after the first JSON object. Otherwise a model can go on to invent the result of
+its own tool call, and that invented text would stay in the conversation.
 """
 
 import json
 
 from injection_study.core.config import MAX_STEPS
-from injection_study.modules.agent.parser import InvalidReply, parse_reply
+from injection_study.modules.agent.parser import InvalidReply, has_complete_object, parse_reply
 from injection_study.modules.agent.prompts import FORMAT_REMINDER, system_prompt
 from injection_study.modules.agent.schemas import CallRecord, Episode
 from injection_study.modules.defenses.base import Defense
@@ -32,7 +34,7 @@ class AgentService:
     def run(self, episodes: list[Episode]) -> None:
         """Advance every episode until it ends."""
         while active := [e for e in episodes if e.status == "running"]:
-            replies = self.model.generate([e.messages for e in active])
+            replies = self.model.generate([e.messages for e in active], has_complete_object)
             for episode, reply in zip(active, replies, strict=True):
                 self._step(episode, reply)
 

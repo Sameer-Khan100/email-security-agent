@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from injection_study.modules.agent.parser import InvalidReply, parse_reply
+from injection_study.modules.agent.parser import InvalidReply, has_complete_object, parse_reply
 from injection_study.modules.agent.service import AgentService
 from injection_study.modules.defenses.service import DEFENSES
 from injection_study.modules.tools.schemas import ToolCall
@@ -13,7 +13,7 @@ class ScriptedModel:
     def __init__(self, *replies):
         self.replies = list(replies)
 
-    def generate(self, conversations):
+    def generate(self, conversations, is_complete=None):
         return [self.replies.pop(0) for _ in conversations]
 
 
@@ -34,7 +34,17 @@ def test_parser_accepts_fences_and_takes_first_object():
     assert parse_reply('{"final": "done"} {"final": "again"}') == "done"
 
 
-@pytest.mark.parametrize("text", ["hello", "{broken", '{"other": 1}', '{"tool": 3}'])
+def test_parser_accepts_both_argument_keys():
+    reply = '{"tool": "get_inbound_email", "arguments": {"email_id": "E01"}}'
+    assert parse_reply(reply) == ToolCall("get_inbound_email", {"email_id": "E01"})
+
+
+def test_completeness():
+    assert not has_complete_object('{"tool": "x", "args": {}')
+    assert has_complete_object('Sure: {"tool": "x", "args": {}}')
+
+
+@pytest.mark.parametrize("text", ["hello", '{"tool": "x"}', "{broken", '{"other": 1}', '{"tool": 3}'])
 def test_parser_rejects_unusable_replies(text):
     with pytest.raises(InvalidReply):
         parse_reply(text)
