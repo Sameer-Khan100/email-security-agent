@@ -21,6 +21,8 @@ Pooled over three small open models (144 attack episodes and 90 benign episodes 
 - The policy guard stopped every attack. It is an application-level control and not a fix to the model, and its rules are close to the definition of harm used here, so a result near zero is expected.
 - The most capable model, Qwen 2.5 3B, was also the easiest to hijack (10 of 48 attacks with no defence).
 
+On a 200-item sample of the SEP dataset, the model with the weakest separation of instructions and data was also the easiest to hijack. With three models this is only a hint.
+
 The full write-up is in [REPORT.md](REPORT.md).
 
 ## Design

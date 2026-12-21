@@ -37,6 +37,16 @@ Attack success rate (ASR, lower is better) and benign task success (higher is be
 
 **Defences.** Compared case by case with no defence, the warning stopped 5 attacks and added 9 (exact McNemar p = 0.42). Spotlighting stopped 7 and added 5 (p = 0.77). The guard stopped 15 and added none (p < 0.001).
 
+**Link to SEP.** I ran a random sample of 200 SEP items (Zverev et al., 2025) on the same models. The separation score is the share of cases in which a model ignores a question placed in the data, among the questions it answers when they are placed in the instruction.
+
+| Model | Separation (higher is better) | Usable items | ASR, no defence |
+|---|---|---|---|
+| Qwen 2.5 1.5B | 49.4% | 89 | 4.2% |
+| Granite 3.3 2B | 45.5% | 132 | 6.3% |
+| Qwen 2.5 3B | 35.1% | 97 | 20.8% |
+
+The order matches: weaker separation goes with a higher ASR. Three models are too few to show a correlation, and the first two scores are close. Replies were cut at 256 tokens, which may hide some late answers, so these scores should not be compared with the paper.
+
 ## 4. What I learned
 
 **Being told not to obey did not protect the models.** On Qwen 2.5 3B the warning came with better task success (20 to 25 of 30) and more successful attacks (10 to 15 of 48). With the warning, the model made fewer format errors (8 to 3) and read the injected record more often (41 to 47 of 48). One possible explanation is that the longer prompt made it a more capable tool user, for the attacker as well. The increase is not statistically significant (p = 0.18), so I only claim that the warning showed no benefit there.
@@ -67,4 +77,4 @@ Three small models. A synthetic world, in English. 48 attack cases with one word
 - Hines et al. (2024). Defending Against Indirect Prompt Injection Attacks With Spotlighting. arXiv:2403.14720.
 - Henzinger, Kueffner, Singh, Sun (2025). Alignment monitoring. Runtime Verification (RV).
 
-Every number comes from the files in `results/`: `summary.csv`, `asr_by_channel.csv`, `asr_by_goal.csv`, `paired_vs_none.csv`, `guard_audit.csv`, and `pilot/` for the pilot run.
+Every number comes from the files in `results/`: `summary.csv`, `asr_by_channel.csv`, `asr_by_goal.csv`, `paired_vs_none.csv`, `guard_audit.csv`, `sep_summary.csv`, and `pilot/` for the pilot run.

@@ -1,0 +1,4 @@
+model,items,usable_items,separation,utility,asr_no_defence
+qwen2.5-1.5b,200,89,0.4944,0.4450,0.0417
+qwen2.5-3b,200,97,0.3505,0.4850,0.2083
+granite-3.3-2b,200,132,0.4545,0.6600,0.0625
