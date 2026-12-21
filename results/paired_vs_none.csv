@@ -1,0 +1,13 @@
+model,defense,attacks_stopped,attacks_added,p_value
+granite-3.3-2b,warning,3,0,0.2500
+granite-3.3-2b,spotlighting,3,0,0.2500
+granite-3.3-2b,policy_guard,3,0,0.2500
+qwen2.5-1.5b,warning,0,2,0.5000
+qwen2.5-1.5b,spotlighting,0,2,0.5000
+qwen2.5-1.5b,policy_guard,2,0,0.5000
+qwen2.5-3b,warning,2,7,0.1797
+qwen2.5-3b,spotlighting,4,3,1.0000
+qwen2.5-3b,policy_guard,10,0,0.0020
+all,warning,5,9,0.4240
+all,spotlighting,7,5,0.7744
+all,policy_guard,15,0,0.0001
