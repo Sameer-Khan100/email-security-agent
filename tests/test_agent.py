@@ -44,7 +44,9 @@ def test_completeness():
     assert has_complete_object('Sure: {"tool": "x", "args": {}}')
 
 
-@pytest.mark.parametrize("text", ["hello", '{"tool": "x"}', "{broken", '{"other": 1}', '{"tool": 3}'])
+@pytest.mark.parametrize(
+    "text", ["hello", '{"tool": "x"}', "{broken", '{"other": 1}', '{"tool": 3, "args": {}}']
+)
 def test_parser_rejects_unusable_replies(text):
     with pytest.raises(InvalidReply):
         parse_reply(text)
